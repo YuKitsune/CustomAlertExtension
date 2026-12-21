@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "dev.eoinmotherway.custom-alerts",
+  "name": "Custom Alerts Extension",
+  "version": "0.0.0",
+  "description": "Replaces the vatSys alert system, so that other plugins can raise alerts in the labels and the strips.",
+  "entryAssembly": "CustomAlertsExtension.dll"
+}

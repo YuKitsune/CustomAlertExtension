@@ -1,250 +1,223 @@
 <h1 align="center">
-  vatSys Extension Template
+  Custom Alerts Extension
 </h1>
 
 <h3 align="center">
-  A batteries-included template for building vatSys extensions.
+  Replaces the vatSys alert system, so that other plugins can raise alerts in the labels and the strips.
 
-  [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/YuKitsune/VatSysExtensionTemplate/build.yml?branch=main)](https://github.com/YuKitsune/VatSysExtensionTemplate/actions/workflows/build.yml)
-  [![License](https://img.shields.io/github/license/YuKitsune/VatSysExtensionTemplate)](https://github.com/YuKitsune/VatSysExtensionTemplate/blob/main/LICENSE)
-  [![Latest Release](https://img.shields.io/github/v/release/YuKitsune/VatSysExtensionTemplate?include_prereleases)](https://github.com/YuKitsune/VatSysExtensionTemplate/releases)
+  [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/YuKitsune/CustomAlertExtension/build.yml?branch=main)](https://github.com/YuKitsune/CustomAlertExtension/actions/workflows/build.yml)
+  [![License](https://img.shields.io/github/license/YuKitsune/CustomAlertExtension)](https://github.com/YuKitsune/CustomAlertExtension/blob/main/LICENSE)
+  [![Latest Release](https://img.shields.io/github/v/release/YuKitsune/CustomAlertExtension?include_prereleases)](https://github.com/YuKitsune/CustomAlertExtension/releases)
   [![built with Fallout](https://img.shields.io/badge/built%20with-Fallout-F5C800?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiNGNUM4MDAiLz48ZyBmaWxsPSIjMTExIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzLjEiLz48cGF0aCBkPSJNOS45OSA5LjAyQTMuNiAzLjYgMCAwIDEgMTQuMDEgOS4wMkwxOC40OSAyLjM4QTExLjYgMTEuNiAwIDAgMCA1LjUxIDIuMzhaTTE1LjU5IDExLjc1QTMuNiAzLjYgMCAwIDEgMTMuNTggMTUuMjRMMTcuMDkgMjIuNDNBMTEuNiAxMS42IDAgMCAwIDIzLjU3IDExLjE5Wk0xMC40MiAxNS4yNEEzLjYgMy42IDAgMCAxIDguNDEgMTEuNzVMMC40MyAxMS4xOUExMS42IDExLjYgMCAwIDAgNi45MSAyMi40M1oiLz48L2c%2BPC9zdmc%2B)](https://github.com/Fallout-build/Fallout)
 </h3>
 
-> [!NOTE]
-> This is a template, and not a framework. It is a starting point for your extension. Change anything that you want to: the projects, the libraries, the build, the workflows, and this README.
+vatSys shows its alerts (STCA, CLAM, RAM, EMG, and the others) in the warning and emergency label items, draws a border
+around the label and the strip, and plays a tone for the most urgent alert. Plugins cannot add to these alerts.
 
-## What's Included
+This extension takes over the vatSys alert system. vatSys and other plugins activate alerts, and the extension shows all
+of them in the same way: the text in the existing label items, the label colours of the priority, the label and strip
+borders, and the tones. No new label item is necessary.
 
-- **[vatSys Extensions](https://github.com/YuKitsune/vatSysToolbox):** The common code that vatSys extensions need. Used for showing errors, WPF views, background work, and inter-plugin messaging.
-- **[MediatR](https://github.com/LuckyPennySoftware/MediatR):** Handles commands and requests between the extension and `MyExtension.Core`. It also handles the messages from other plugins.
-- **[MVVM Community Toolkit](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/):** Provides MVVM primitives and lightweight messaging for the WPF views.
-- **[Polyfill](https://github.com/SimonCropp/Polyfill):** Adds the newer C# features and .NET APIs to .NET Framework 4.7.2.
-- **[xUnit](https://xunit.net/), [Shouldly](https://docs.shouldly.org/), and [NSubstitute](https://nsubstitute.github.io/):** Test `MyExtension.Core`. The tests do not need vatSys, so they run on Windows, macOS, and Linux.
-- **[Fallout](https://github.com/Fallout-build/Fallout):** Builds the extension. It compiles, tests, installs, packages, and releases the extension.
-- **[ILRepack](https://github.com/gluck/il-repack):** Merges the dependencies into the extension assembly to prevent dependency conflicts with other extensions and plugins. See [ILRepack](#ilrepack).
-- **[release-please](https://github.com/googleapis/release-please):** Creates releases, manages the changelog, and the version files. See [Distribution](#distribution).
-- **GitHub workflows:** Build and test each push and pull request, and upload the extension and the plugin to each release.
+## Raising alerts from a plugin
 
-## Getting Started
+Send JSON messages with [VatSysExtensions.Messaging](https://github.com/YuKitsune/vatSysToolbox) to the mailbox
+`dev.eoinmotherway.custom-alerts`. The alerts belong to the plugin that sends them: a plugin cannot change the alerts of a
+different plugin. The property names are not case-sensitive. The enums are strings or numbers.
 
-### Prerequisites
+### Depend on the extension
 
-You can build and test _most_ of the extension on Windows, macOS, or Linux using the [.NET SDK 10.0.401 or later](https://dotnet.microsoft.com/download).
+If your plugin is an extension for the [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost),
+add the Custom Alerts Extension to the `dependencies` of your `extension.json`. The key is the ID of the extension, and
+the value is a [NuGet version range](https://learn.microsoft.com/nuget/concepts/package-versioning#version-ranges):
 
-To build the extension, a Windows computer with [.NET Framework 4.7.2](https://dotnet.microsoft.com/download/dotnet-framework) or later is required.
-If vatSys is not installed, it will be downloaded during the build process.
+```json
+{
+  "schemaVersion": "1.0.0",
+  "id": "dev.example.hold",
+  "name": "Hold Extension",
+  "version": "1.0.0",
+  "entryAssembly": "HoldExtension.dll",
+  "dependencies": {
+    "dev.eoinmotherway.custom-alerts": "[1.0.0, 2.0.0)"
+  }
+}
+```
 
-To run the extension in vatSys, the [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) must be installed in vatSys.
+The extension host then:
 
-### Creating your repository
+- Starts the Custom Alerts Extension before your extension, and stops it after your extension.
+- Does not start your extension if the Custom Alerts Extension is not installed, or has no version in the range.
+- Enables the Custom Alerts Extension when the controller enables your extension.
 
-Select **Use this template** on GitHub to make your repository, then clone it.
+A plugin that vatSys loads without the extension host cannot declare a dependency. Its messages wait in the mailbox
+until the Custom Alerts Extension starts, so it can send them when it starts.
 
-### Installing Fallout
+### Activate an alert
 
-The build process uses [Fallout](https://github.com/Fallout-build/Fallout).
-To install it, run this command in the root of the repository:
+Type: `dev.eoinmotherway.custom-alerts.activate-alert`
+
+```json
+{
+  "Id": "hold-QFA1",
+  "Callsign": "QFA1",
+  "Text": "HOLD",
+  "Priority": "P2",
+  "Style": "Warning",
+  "CanCancel": true
+}
+```
+
+| Property    | Required | Description                                                                                                                                                                           |
+|-------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Id`        | Yes      | Identifies the alert among the alerts of your plugin. Use the same ID to change or deactivate the alert.                                                                              |
+| `Callsign`  | Yes      | The aircraft that shows the alert. For an alert on two aircraft (for example, a conflict), activate one alert for each aircraft.                                                       |
+| `Text`      | Yes      | The text in the label. The warning label item is four characters wide, and the emergency label item is three. Longer text is not cut.                                                |
+| `Priority`  | Yes      | `P1` (most urgent) to `P4`. Selects the tone, and the label colours that the profile sets for the priority.                                                                          |
+| `Style`     | No       | `Warning` (default): the warning label item and the warning colour. `Emergency`: the emergency label item and the emergency colour.                                                  |
+| `CanCancel` | No       | If `true`, the controller can cancel the alert after they inhibit it. A cancelled alert is not shown. Default `false`.                                                                 |
+
+If the alert is already active, the message changes it. The state of the alert does not change: an inhibited alert stays
+inhibited, as in vatSys. To make a tone again, deactivate the alert, then activate it.
+
+### Deactivate an alert
+
+Type: `dev.eoinmotherway.custom-alerts.deactivate-alert`
+
+```json
+{ "Id": "hold-QFA1" }
+```
+
+### Deactivate all the alerts of your plugin
+
+Type: `dev.eoinmotherway.custom-alerts.deactivate-all-alerts`, with no payload. Send it when your plugin starts or stops.
+
+### When the controller inhibits or cancels an alert
+
+The extension sends the message `dev.eoinmotherway.custom-alerts.alert-state-changed` to your plugin:
+
+```json
+{ "Id": "hold-QFA1", "Inhibited": true, "Cancelled": false }
+```
+
+### How vatSys shows the alerts
+
+As in vatSys:
+
+- The label shows the first alert that is not cancelled. The alerts that are not inhibited are first, then the most
+  urgent.
+- The border is drawn only for the tracks that the controller has jurisdiction of, and only if the alert is not
+  inhibited.
+- The tone is the tone of the most urgent alert that is not inhibited or cancelled, on a track that the controller has
+  jurisdiction of (also handovers in and out).
+- The controller clicks the alert in the label to inhibit it, and clicks it again to cancel it (if `CanCancel`).
+
+The alerts of a plugin stay active until the plugin deactivates them, also when the track is removed or the controller
+disconnects. They are removed when the extension stops.
+
+## How it works
+
+```mermaid
+flowchart LR
+    BuiltIn["vatSys built-in alerts<br/>(STCA, CLAM, RAM, EMG, ...)"]
+    Others["Other extensions<br/>and plugins"]
+    InShim[/"Shim"/]
+    Extension["Custom Alerts Extension"]
+    OutShim[/"Shim"/]
+    Display["vatSys labels, strips<br/>and tones"]
+
+    BuiltIn --> InShim --> Extension
+    Others -- messages --> Extension
+    Extension --> OutShim --> Display
+    BuiltIn -. "link removed" .-x Display
+```
+
+In plain English:
+
+1. **vatSys keeps raising its own alerts, as before.** When vatSys detects a conflict, a level bust or an emergency, it
+   adds the alert to its alert system. A shim catches that call, and sends the alert to the extension instead.
+   vatSys does not notice the difference.
+2. **Other plugins raise alerts by sending messages.** A plugin sends an "activate alert" message with a callsign, some
+   text and a priority. The extension checks the message, and adds the alert to the same list. The plugin sends a
+   "deactivate alert" message when the alert is no longer needed.
+3. **There is one list of alerts.** The alerts from vatSys and from the plugins sit side by side, and the extension
+   sorts them by priority in the same way as vatSys.
+4. **vatSys still draws everything.** When vatSys paints a track label or a strip, it asks its alert system for the
+   alerts of the aircraft. A shim answers from the list of the extension. For a plugin alert, the shim gives vatSys a
+   stand-in alert with the plugin's text, so vatSys draws it in the normal warning or emergency label item, with the
+   normal colours and border. No new label item is necessary.
+5. **The tone follows the most urgent alert.** When the list changes, the extension finds the most urgent alert that the
+   controller has not inhibited or cancelled, on an aircraft that the controller has jurisdiction of, and plays the tone
+   of its priority.
+6. **The controller handles the alerts as usual.** A click on the alert in the label inhibits it, and a second click
+   cancels it. The extension records this, and tells the plugin that owns the alert.
+7. **When the extension stops, vatSys gets its alert system back.** The extension removes its patches, and gives the
+   vatSys alerts back to vatSys. The plugin alerts disappear.
+
+If a vatSys update changes the parts of vatSys that the extension uses, the extension does not start, and shows an
+error. vatSys then uses its own alert system.
+
+## Installing
+
+Install one of these, not both. If both are installed, vatSys runs the extension two times.
+
+- **The extension** (`.vsext`): needs the [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost).
+  The extension host can start, stop, and reload it while vatSys runs, and starts it before the extensions that depend
+  on it.
+- **The plugin** (`.zip`): for vatSys without the extension host. Extract it into the vatSys `Plugins` directory, then run
+  `unblock-dlls.bat`.
+
+Both contain `0Harmony.dll`, which stays a separate assembly, because Harmony shares its patches between all the plugins
+that use it.
+
+## Building
+
+You need the [.NET SDK 10.0.401 or later](https://dotnet.microsoft.com/download). The tests run on Windows, macOS, and
+Linux. To build the extension, you need Windows and [.NET Framework 4.7.2](https://dotnet.microsoft.com/download/dotnet-framework)
+or later. If vatSys is not installed, the build downloads it.
+
+The build uses [Fallout](https://github.com/Fallout-build/Fallout). Install it in the root of the repository:
 
 ```shell
 dotnet tool restore
 ```
 
-Then run the build targets with `dotnet fallout <target>`. For example:
+| Command                                                         | What it does                                                                     |
+|-----------------------------------------------------------------|----------------------------------------------------------------------------------|
+| `dotnet fallout compile`                                        | Builds the extension and the plugin.                                             |
+| `dotnet fallout test`                                           | Runs the tests.                                                                  |
+| `dotnet fallout install-extension --profile-name "<profile>"`   | Builds the extension, and installs it in the profile.                            |
+| `dotnet fallout install-plugin --profile-name "<profile>"`      | Builds the plugin, and installs it in the profile.                               |
+| `dotnet fallout uninstall --profile-name "<profile>"`           | Removes the extension and the plugin from the profile.                           |
 
-```shell
-dotnet fallout Compile
-```
-
-If you do not want to install the tool, use the build scripts in place of `dotnet fallout`: `./build.sh` on macOS and Linux, or `.\build.cmd` on Windows.
-
-### Configuring GitHub
-
-release-please opens the release pull request with the `GITHUB_TOKEN` of the workflow. 
-GitHub does not let `GITHUB_TOKEN` open pull requests unless you allow it.
-In **Settings** > **Actions** > **General**, select **Allow GitHub Actions to create and approve pull requests**.
-
-### Bootstrapping the extension
-
-The template uses these names:
-
-- `My Extension`: The display name of the extension shown in vatSys.
-- `MyExtension`: The name of the projects, the solution, the assemblies, the root namespaces, and the extension directory. **It must be a valid C# namespace.**
-- `dev.example.my-extension`: The extension ID, and mailbox name. Other plugins use this name to send messages to your extension. Use a lowercase [reverse DNS name](https://en.wikipedia.org/wiki/Reverse_domain_name_notation).
-
-To replace them with the names of your extension:
-
-1. Run the `Bootstrap` target:
-
-    ```shell
-    dotnet fallout Bootstrap --extension-name "Hold Extension" --project-name HoldExtension --mailbox-name dev.example.hold
-    ```
-
-2. Commit the changes.
-
-The `Bootstrap` target will configure the project with the values you provide.
-
-### Installing the extension
-
-To compile the extension and install it into vatSys for testing, run this command on Windows:
-
-```shell
-dotnet fallout install-extension --profile-name "<profile name>"
-```
-
-The `Debug` configuration installs the extension package to `Documents\vatSys Files\Profiles\<profile name>\Plugins\MyExtension - Debug.vsext`.
-Without `--profile-name`, the build installs the extension globally, to `<vatSys directory>\bin\Plugins`.
-The vatSys directory is usually in Program Files, which may require administrator privileges.
-
-The `install-extension` target installs the extension.
-While vatSys runs, you can run `install-extension` again, and then select **Reload** in the Extension Manager to load the new build.
-
-The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) must be installed to load it.
-To install the plugin instead, use `install-plugin`.
-**Do not install both, because vatSys will run the extension twice.**
-
-To remove the extension:
-
-```shell
-dotnet fallout Uninstall --profile-name "<profile name>"
-```
-
-### Testing the extension
-
-To run the tests:
-
-```shell
-dotnet fallout Test
-```
-
-The tests do not use vatSys. You can run them on Windows, macOS, and Linux.
-
-The `build` workflow runs the tests for each push and pull request to `main`.
-The `Package` target also runs them, so the tests must pass before the extension can be released.
+Without `--profile-name`, the install targets install into `<vatSys directory>\bin\Plugins`, which can need
+administrator privileges. While vatSys runs, run `install-extension` again, then select **Reload** in the Extension
+Manager to load the new build.
 
 ## Project Structure
 
-- `MyExtension`: The vatSys extension. It connects vatSys to the logic in `MyExtension.Core`. This is the only project that references vatSys.
-- `MyExtension.Core`: The logic of the extension. It targets .NET Framework 4.7.2 for the extension, and .NET 10, so you can develop it on Windows, macOS, and Linux.
-- `MyExtension.Tests`: The xUnit tests of `MyExtension.Core`.
-- `build`: The Fallout build. It compiles, tests, installs, packages, and releases the extension.
+- `CustomAlertsExtension`: The vatSys extension. It connects vatSys to the logic in `CustomAlertsExtension.Core`. This is
+  the only project that references vatSys.
+- `CustomAlertsExtension.Core`: The alert store, the message contracts, and the handlers. It targets .NET Framework
+  4.7.2 and .NET 10, so you can develop and test it on Windows, macOS, and Linux.
+- `CustomAlertsExtension.Tests`: The xUnit tests of `CustomAlertsExtension.Core`.
+- `build`: The Fallout build.
 
 ```mermaid
 flowchart LR
-    vatSys["vatSys"]
-    Extension["MyExtension"]
-    Core["MyExtension.Core"]
-    Tests["MyExtension.Tests"]
-
-    Extension --> vatSys
-    Extension --> Core
-    Tests --> Core
-```
-
-### The example counter
-
-The template contains a small example, so you can see how the projects work together. 
-Replace it with the functionality of your extension.
-
-1. In vatSys, select `My Extension` in the `Tools` menu. The extension opens the counter window.
-2. The window shows the value of the counter. When you click `INCREMENT`, the `CounterViewModel` sends an `IncrementCounterRequest` using MediatR.
-3. The `IncrementCounterHandler` in `MyExtension.Core` adds one to the `Counter`, and returns the new value.
-4. The view model sets its `Count` property to the new value, and the window shows it.
-
-```mermaid
-flowchart LR
-    subgraph Extension["MyExtension"]
-        View["CounterView"]
-        ViewModel["CounterViewModel"]
+    Plugin["Other plugin"]
+    subgraph Extension["CustomAlertsExtension"]
+        Messaging["AlertMessaging"]
+        Bridge["AlertsBridge + AlertsPatches"]
     end
-    subgraph Core["MyExtension.Core"]
-        Handler["IncrementCounterHandler"]
-        Counter["Counter"]
+    subgraph Core["CustomAlertsExtension.Core"]
+        Handlers["Alert handlers"]
+        Store["AlertStore"]
     end
+    vatSys["vatSys (Alerts, labels, strips, tones)"]
 
-    View -- binds to --> ViewModel
-    ViewModel -- IncrementCounterRequest --> Handler
-    Handler --> Counter
+    Plugin -- activate-alert --> Messaging
+    Messaging -- ActivateAlertCommand --> Handlers
+    Handlers --> Store
+    vatSys -- AddAlert / GetAlerts --> Bridge
+    Bridge <--> Store
 ```
-
-The view model uses the [MVVM Community Toolkit](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/).
-`MyExtension.Tests` tests the handlers and the counter.
-
-## Extension and plugin
-
-The extension is the main build. The plugin build exists only for compatibility: it is for the users who do not use the vatSys Extension Host.
-
-Each user makes one of these two choices:
-
-1. Install the vatSys Extension Host, and your extension (the `.vsext` file).
-2. Install your plugin (the `.zip` file), without the extension host.
-
-A user cannot do both. If both are installed, vatSys runs your extension two times.
-
-```mermaid
-flowchart LR
-    subgraph WithHost["Choice 1: with the extension host"]
-        vatSys1["vatSys"] -- loads --> Host["vatSys Extension Host"]
-        Host -- "starts, stops, reloads" --> Extension["MyExtension.vsext"]
-    end
-
-    subgraph WithoutHost["Choice 2: without the extension host"]
-        vatSys2["vatSys"] -- loads --> Plugin["MyPlugin.dll"]
-    end
-```
-
-`MyExtension` builds in two ways:
-
-- **Extension** (the default build): `Extension` implements `IExtension`, and `extension.json` describes it. The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) loads it, and can start, stop, and reload it while vatSys runs.
-- **Plugin** (`-p:BuildAsPlugin=true`): Adds a `Plugin` class inheriting from `ExtensionToPluginAdapter`, which runs the extension as a traditional vatSys plugin. vatSys loads it when it starts, without the extension host.
-
-`Extension.StopAsync` must undo everything that `Extension.StartAsync` did, suhc as removing the menu items, closing windows, unsubscribe from the events, etc.
-`Extension` keeps an undo action for each step of the start. See [VatSysExtensions.Hosting](https://github.com/YuKitsune/vatSysToolbox/blob/main/source/VatSysExtensions.Hosting/README.md) for the details.
-
-The `Compile` target makes both builds.
-The `Package` target makes a `.vsext` package for the extension and a zip file for the plugin. Both are uploaded in the GitHub release.
-To make only one of them, set `--build-extension false` or `--build-plugin false`.
-
-## Distribution
-
-The template uses [release-please](https://github.com/googleapis/release-please) and [Conventional Commits](https://www.conventionalcommits.org/) to make releases:
-
-1. When you push commits to `main`, the `build` workflow compiles the extension and runs the tests.
-2. The `release-please` workflow opens or updates the release pull request. The pull request updates `CHANGELOG.md` from the commit messages, and updates `version.txt` and `extension.json` with the next version number.
-3. When you merge the release pull request, release-please creates the `v<version>` tag and the GitHub release. The release notes are the new entry in `CHANGELOG.md`.
-4. The `release-please` workflow then starts the `release` workflow on the tag. The `Release` target builds the extension and the plugin, and uploads both to the release.
-
-The release contains two files:
-
-- `MyExtension.<version>.vsext`: The extension which for the extension host to load.
-- `MyPlugin.<version>.zip`: The plugin. It contains the plugin assembly, `unblock-dlls.bat`, `CHANGELOG.md`, and `version.txt`.
-
-On `main` and on release tags, the build uses the version in `version.txt`.
-On other branches, the version is `0.0.0-dev.<UTC time of the build>+<short commit hash>` (for example, `0.0.0-dev.20260101120000+1a2b3c4`). So each build has a different version. To force a specific version, set `--force-version`.
-
-### ILRepack
-
-All plugins and extensions are loaded into the same process.
-If two extensions or plugins use different versions of the same assembly (for example, VatSysExtensions.Core or MediatR), only one of those versions can be loaded, so one of the plugins would end up with the incorrect version.
-
-To prevent this, the build uses [ILRepack](https://github.com/gluck/il-repack) to merge all the other dependencies into the assembly of each build: `MyExtension.dll` for the extension, and `MyPlugin.dll` for the plugin.
-Each extension then has its own copy of its dependencies, inside its own assembly.
-
-Some assemblies must stay separate.
-For example, [Harmony](https://github.com/pardeike/Harmony) shares the patches of all the plugins that use it.
-If you merge it into your extension, that shared state can break.
-
-To keep an assembly separate, add its file name to `RepackExcludedAssemblyFileNames` in `build/Build.cs`.
-
-```csharp
-static readonly string[] RepackExcludedAssemblyFileNames =
-[
-    // Harmony must stay a separate assembly. Do not merge it into the extension assembly.
-    "0Harmony.dll",
-];
-```
-
-## Resources
-
-- [vatSys Extensions](https://github.com/YuKitsune/vatSysToolbox)
-- [Fallout](https://github.com/Fallout-build/Fallout)

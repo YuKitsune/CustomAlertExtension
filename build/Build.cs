@@ -10,6 +10,7 @@ using Fallout.Common.IO;
 using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Tools.GitHub;
 using Fallout.Common.Tools.ILRepack;
+using Fallout.Common.Tooling;
 using Octokit;
 using Serilog;
 using VatSysExtensions.Fallout;
@@ -67,17 +68,17 @@ partial class Build : FalloutBuild
 
     // The release files are {ReleaseName}Extension.{version}.vsext and {ReleaseName}Plugin.{version}.zip.
     // The Bootstrap target sets the name to the project name without an Extension or Plugin suffix.
-    const string ReleaseName = "My";
+    const string ReleaseName = "CustomAlerts";
 
     // ILRepack does not merge these assemblies into the extension assembly
     static readonly string[] RepackExcludedAssemblyFileNames =
     [
         // Harmony must stay a separate assembly. Do not merge it into the extension assembly.
-        // "0Harmony.dll",
+        "0Harmony.dll",
     ];
 
-    AbsolutePath ExtensionProjectPath => RootDirectory / "source" / "MyExtension" / "MyExtension.csproj";
-    AbsolutePath TestsProjectPath => RootDirectory / "source" / "MyExtension.Tests" / "MyExtension.Tests.csproj";
+    AbsolutePath ExtensionProjectPath => RootDirectory / "source" / "CustomAlertsExtension" / "CustomAlertsExtension.csproj";
+    AbsolutePath TestsProjectPath => RootDirectory / "source" / "CustomAlertsExtension.Tests" / "CustomAlertsExtension.Tests.csproj";
 
     // release-please keeps the release version in this file
     AbsolutePath VersionFilePath => RootDirectory / "version.txt";
@@ -103,13 +104,13 @@ partial class Build : FalloutBuild
             if (BuildExtension)
             {
                 CompileExtension(vatSysExePath, version);
-                RepackAssembly(ExtensionBuildOutputDirectory, ExtensionAssemblyFileName);
+                RepackAssembly(vatSysExePath, ExtensionBuildOutputDirectory, ExtensionAssemblyFileName);
             }
 
             if (BuildPlugin)
             {
                 CompilePlugin(vatSysExePath, version);
-                RepackAssembly(PluginBuildOutputDirectory, PluginAssemblyFileName);
+                RepackAssembly(vatSysExePath, PluginBuildOutputDirectory, PluginAssemblyFileName);
             }
         });
 
@@ -207,7 +208,7 @@ partial class Build : FalloutBuild
     }
 
     // Merges all the dependencies into the extension assembly, and deletes the merged files.
-    void RepackAssembly(AbsolutePath outputDirectory, string assemblyFileName)
+    void RepackAssembly(AbsolutePath vatSysExePath, AbsolutePath outputDirectory, string assemblyFileName)
     {
         var mainAssembly = outputDirectory / assemblyFileName;
         var assembliesToMerge = outputDirectory
@@ -232,7 +233,10 @@ partial class Build : FalloutBuild
             .SetInternalize(false)
             .SetParallel(true)
             .SetOutput(mainAssembly.ToString())
-            .SetLib(outputDirectory.ToString());  // Tell ILRepack where to find referenced assemblies
+            // Tell ILRepack where to find the referenced assemblies. vatSys is not in the output directory, because the
+            // project does not copy it (Private=False).
+            .SetLib(outputDirectory.ToString())
+            .AddProcessAdditionalArguments($"--lib:\"{vatSysExePath.Parent}\"");
 
         Log.Information("Repacking {Count} assemblies into {MainAssembly}", assembliesToMerge.Length, mainAssembly);
         foreach (var assembly in assembliesToMerge)

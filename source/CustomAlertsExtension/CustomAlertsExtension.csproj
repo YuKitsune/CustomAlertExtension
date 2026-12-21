@@ -33,13 +33,14 @@
         <DefineConstants>$(DefineConstants);PLUGIN</DefineConstants>
 
         <!-- The plugin assembly has the Plugin suffix, so that it is not confused with the extension assembly. -->
-        <AssemblyName>MyPlugin</AssemblyName>
+        <AssemblyName>CustomAlertsPlugin</AssemblyName>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
         <!-- MediatR 13 and later have a commercial license. 12.5.0 is the last version under Apache-2.0. -->
         <PackageReference Include="MediatR" Version="[12.5.0]" />
+        <PackageReference Include="Lib.Harmony" Version="2.3.6" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.1" />
         <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.1" />
         <PackageReference Include="Serilog.Extensions.Logging.File" Version="3.0.0" />
@@ -55,7 +56,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\MyExtension.Core\MyExtension.Core.csproj" />
+        <ProjectReference Include="..\CustomAlertsExtension.Core\CustomAlertsExtension.Core.csproj" />
     </ItemGroup>
 
     <!-- This is the only project that references vatSys -->
