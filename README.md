@@ -11,6 +11,15 @@
   [![built with Fallout](https://img.shields.io/badge/built%20with-Fallout-F5C800?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiNGNUM4MDAiLz48ZyBmaWxsPSIjMTExIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzLjEiLz48cGF0aCBkPSJNOS45OSA5LjAyQTMuNiAzLjYgMCAwIDEgMTQuMDEgOS4wMkwxOC40OSAyLjM4QTExLjYgMTEuNiAwIDAgMCA1LjUxIDIuMzhaTTE1LjU5IDExLjc1QTMuNiAzLjYgMCAwIDEgMTMuNTggMTUuMjRMMTcuMDkgMjIuNDNBMTEuNiAxMS42IDAgMCAwIDIzLjU3IDExLjE5Wk0xMC40MiAxNS4yNEEzLjYgMy42IDAgMCAxIDguNDEgMTEuNzVMMC40MyAxMS4xOUExMS42IDExLjYgMCAwIDAgNi45MSAyMi40M1oiLz48L2c%2BPC9zdmc%2B)](https://github.com/Fallout-build/Fallout)
 </h3>
 
+> [!WARNING]
+> **This repository is archived, and the Custom Alerts Extension is no longer maintained.**
+>
+> The [`VatSysExtensions.Alerts`](https://github.com/YuKitsune/VatSysExtensions/tree/main/source/VatSysExtensions.Alerts)
+> library in [VatSysExtensions](https://github.com/YuKitsune/VatSysExtensions) replaces it. In place of an extension that
+> other plugins send messages to, each plugin merges the library and activates its alerts with `IAlertService`. 
+>
+> Do not install the Custom Alerts Extension.
+
 vatSys shows its alerts (STCA, CLAM, RAM, EMG, and the others) in the warning and emergency label items, draws a border
 around the label and the strip, and plays a tone for the most urgent alert. Plugins cannot add to these alerts.
 
